@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invisible Pressure, by Annie Fang</title>
+<meta name="description" content="Invisible Pressure: an interactive piece about body image. Art and research by Annie Fang. Part of the City Memory Mosaic exhibition Piecing Together Who We Are.">
+<meta name="author" content="Annie Fang">
+<meta name="theme-color" content="#0a1030">
+<link rel="icon" type="image/svg+xml" href="CMM_logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- =====================================================================
+     SETTINGS: the only part you need to edit.
+     ===================================================================== -->
+<script>
+  window.SETTINGS = {
+    // Responses are emailed here. Replace with the real address.
+    EMAIL: "your-email@example.com",
+    // Subject line of each email you receive.
+    SUBJECT: "Invisible Pressure: new response",
+    // Credited on the opening screen and in the footer.
+    ARTIST: "Annie Fang",
+    ROLE: "Artist and researcher"
+  };
+</script>
+
+<style>
+  :root {
+    --cream: #fafbed; --navy: #0a1030; --mint: #94d8cb; --cyan: #19a7c6;
+    --red: #d53a54; --amber: #dfa96f;
+    --bg-a: #0a1030; --bg-b: #12294a;
+    --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; color: var(--cream); font-family: var(--sans);
+    background: var(--bg-a); overflow-x: hidden;
+  }
+  #backdrop {
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(120% 90% at 50% 35%, var(--bg-b), var(--bg-a) 70%);
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; pointer-events: none; }
+  main { position: relative; z-index: 2; }
+
+  section {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 12vh 7vw; text-align: center;
+  }
+  section.step { min-height: 82vh; min-height: 82svh; }
+  .inner { width: 100%; max-width: 34rem; }
+
+  .eyebrow {
+    font: 600 0.72rem/1.4 var(--sans); letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--mint); margin: 0 0 1.1rem;
+  }
+  h1 {
+    font: 600 clamp(2.9rem, 13vw, 5.4rem)/0.98 var(--serif); letter-spacing: -0.02em;
+    margin: 0; text-shadow: 0 2px 30px rgba(4, 8, 28, 0.6);
+  }
+  h1 em { font-style: italic; font-weight: 400; opacity: 0.55; }
+  .sub { font: italic 400 1.2rem/1.4 var(--serif); margin: 1.1rem 0 0; opacity: 0.85; }
+  .badge {
+    width: 5.4rem; height: 5.4rem; margin: 0 auto 1.2rem; border-radius: 50%; background: var(--cream);
+    display: grid; place-items: center; box-shadow: 0 10px 34px rgba(4, 8, 28, 0.5);
+  }
+  .badge img { width: 62%; height: auto; display: block; }
+  .badge.small { width: 3.4rem; height: 3.4rem; margin-bottom: 0.8rem; box-shadow: none; }
+  .byline { margin: 1.9rem 0 0; }
+  .byline .name {
+    display: block; font: 600 clamp(1.7rem, 7vw, 2.3rem)/1.1 var(--serif); letter-spacing: -0.01em;
+    text-shadow: 0 2px 24px rgba(4, 8, 28, 0.7);
+  }
+  .byline .role {
+    display: inline-block; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid rgba(250, 251, 237, 0.4);
+    font: 600 0.72rem/1.4 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--mint);
+  }
+  h2 {
+    font: 600 clamp(1.55rem, 6vw, 2.5rem)/1.12 var(--serif); letter-spacing: -0.01em;
+    margin: 0 0 1.2rem; text-shadow: 0 2px 24px rgba(4, 8, 28, 0.7);
+  }
+  .panel {
+    background: rgba(6, 10, 32, 0.46); border: 1px solid rgba(250, 251, 237, 0.14);
+    -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+    border-radius: 18px; padding: 1.25rem 1.3rem; text-align: left;
+  }
+  .panel p { font: 400 1.04rem/1.6 var(--sans); margin: 0; }
+  .panel p + p { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid rgba(250, 251, 237, 0.14); }
+
+  .step .count { font: 600 0.72rem/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.7; margin: 0 0 1rem; }
+  .step .say {
+    font: 600 clamp(2.3rem, 10.5vw, 4.2rem)/1.04 var(--serif); letter-spacing: -0.02em; margin: 0;
+    text-shadow: 0 2px 34px rgba(30, 4, 16, 0.85), 0 0 2px rgba(30, 4, 16, 0.6);
+  }
+  .step .arrow { display: block; margin-top: 1.6rem; font-size: 1.5rem; opacity: 0.6; }
+
+  .question {
+    font: italic 400 clamp(1.6rem, 6.6vw, 2.5rem)/1.22 var(--serif); margin: 0 0 2rem;
+    text-shadow: 0 2px 30px rgba(30, 4, 16, 0.9), 0 0 2px rgba(30, 4, 16, 0.7);
+  }
+  button, .btn {
+    font: 600 1rem/1 var(--sans); color: var(--navy); background: var(--cream);
+    border: 0; border-radius: 999px; padding: 1.05rem 1.7rem; cursor: pointer;
+    box-shadow: 0 10px 34px rgba(4, 8, 28, 0.45); transition: transform 0.15s ease, opacity 0.3s ease;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button:active { transform: scale(0.97); }
+  button[disabled] { opacity: 0.55; cursor: default; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+
+  form { text-align: left; }
+  label { display: block; font: 600 0.82rem/1.4 var(--sans); letter-spacing: 0.04em; margin: 1.1rem 0 0.45rem; }
+  label span { font-weight: 400; opacity: 0.7; }
+  textarea, input[type="email"] {
+    width: 100%; font: 400 1rem/1.5 var(--sans); color: var(--cream);
+    background: rgba(250, 251, 237, 0.08); border: 1px solid rgba(250, 251, 237, 0.3);
+    border-radius: 12px; padding: 0.85rem 0.95rem;
+  }
+  textarea { min-height: 8.5rem; resize: vertical; }
+  textarea::placeholder, input::placeholder { color: rgba(250, 251, 237, 0.45); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .note { font: 400 0.82rem/1.5 var(--sans); opacity: 0.72; margin: 0.8rem 0 1.2rem; }
+  .status { font: 500 0.92rem/1.5 var(--sans); margin: 1rem 0 0; min-height: 1.4em; }
+  .status a { color: var(--mint); }
+  .thanks { display: none; text-align: center; }
+  .thanks p { font: italic 400 1.3rem/1.4 var(--serif); margin: 0.4rem 0 0; }
+  .sent form { display: none; } .sent .thanks { display: block; }
+
+  .hint { margin-top: 2.2rem; font: 600 0.72rem/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.7; }
+  .hint i { display: block; font-style: normal; font-size: 1.3rem; margin-top: 0.7rem; animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(7px); } }
+
+  footer { position: relative; z-index: 2; text-align: center; padding: 2.5rem 7vw 3.5rem; font: 400 0.8rem/1.6 var(--sans); opacity: 0.75; }
+  footer strong { font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.7rem; }
+  footer a { color: inherit; }
+
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .hint i { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<main>
+  <section data-k="hero">
+    <div class="inner reveal">
+      <div class="badge"><img src="CMM_logo.svg" alt="City Memory Mosaic logo" width="406" height="451"></div>
+      <p class="eyebrow">City Memory Mosaic presents</p>
+      <h1><em>Invisible</em><br>Pressure</h1>
+      <p class="sub">A piece about body image</p>
+      <p class="byline" id="byline"><span class="name"></span><span class="role"></span></p>
+      <p class="hint">Scroll<i>&darr;</i></p>
+    </div>
+  </section>
+
+  <section data-k="see">
+    <div class="inner reveal">
+      <h2>What we keep seeing</h2>
+      <div class="panel">
+        <p>Body image is influenced by what we constantly see around us online.</p>
+        <p>Social media exposes us to certain body types, beauty trends and lifestyles.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-k="algo">
+    <div class="inner reveal">
+      <h2>More of the same</h2>
+      <div class="panel">
+        <p>Algorithms can make this worse. Once we interact with certain content, we may be shown more of the same, making it seem &ldquo;normal.&rdquo;</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-k="filters">
+    <div class="inner reveal">
+      <h2>Made to look natural</h2>
+      <div class="panel">
+        <p>Filters, editing, posing, lighting and cosmetic procedures can make unrealistic appearances look natural.</p>
+        <p>We compare our real, everyday bodies to carefully selected or altered images of other people.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" data-k="s1">
+    <div class="inner reveal"><p class="count">Internalization &middot; 1 of 4</p><p class="say">I keep seeing it</p><span class="arrow">&darr;</span></div>
+  </section>
+  <section class="step" data-k="s2">
+    <div class="inner reveal"><p class="count">2 of 4</p><p class="say">I compare myself</p><span class="arrow">&darr;</span></div>
+  </section>
+  <section class="step" data-k="s3">
+    <div class="inner reveal"><p class="count">3 of 4</p><p class="say">I think I should look like it</p><span class="arrow">&darr;</span></div>
+  </section>
+  <section class="step" data-k="s4">
+    <div class="inner reveal"><p class="count">4 of 4</p><p class="say">I start to change myself</p></div>
+  </section>
+
+  <section data-k="pressure">
+    <div class="inner reveal">
+      <h2>Invisible pressure</h2>
+      <div class="panel">
+        <p>Nobody necessarily tells us to &ldquo;change your body.&rdquo;</p>
+        <p>Outside standards can become personal insecurities.</p>
+        <p>The pressure becomes &ldquo;invisible&rdquo; because we begin to see these expectations as our own thoughts rather than outside influences.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-k="question">
+    <div class="inner reveal">
+      <p class="eyebrow">An important question</p>
+      <p class="question">Would I dislike this part of my body if I had never been taught that it was something to dislike?</p>
+      <button id="release" type="button">Let the air out</button>
+    </div>
+  </section>
+
+  <section data-k="form" id="respond">
+    <div class="inner reveal" id="formwrap">
+      <h2>Now think about yourself.</h2>
+      <form id="form" class="panel" novalidate>
+        <label for="answer">Your answer <span>(anonymous)</span></label>
+        <textarea id="answer" name="answer" maxlength="2000" placeholder="Write as much or as little as you like."></textarea>
+        <label for="email">Email <span>(optional, only if you want to hear about future exhibitions)</span></label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="note">Your answer is emailed to the artist with no name attached. Leave the email box empty to stay anonymous.</p>
+        <button id="send" type="submit">Send</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="thanks panel" tabindex="-1" id="thanks">
+        <h2>Thank you.</h2>
+        <p>Your words are part of the piece now.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="badge small"><img src="CMM_logo.svg" alt="" width="406" height="451"></div>
+  <strong>City Memory Mosaic</strong><br>
+  <span id="credit"></span>
+  Piecing Together Who We Are &middot; Unionville Library &middot; 2026<br>
+  <a href="https://www.citymemory.org">citymemory.org</a><br><br>
+  If this topic weighs on you, talk with someone you trust.
+</footer>
+
+<script type="importmap">{ "imports": { "three": "./three.module.min.js" } }</script>
+<script type="module">
+// =============================================================================
+// 1. Page behaviour (works even if 3D is unavailable)
+// =============================================================================
+const S = window.SETTINGS;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (q) => document.querySelector(q);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => t * t * (3 - 2 * t);
+
+if (S.ARTIST) {
+  $("#byline .name").textContent = S.ARTIST;
+  $("#byline .role").textContent = S.ROLE || "";
+  $("#credit").textContent = "Invisible Pressure: art and research by " + S.ARTIST;
+  $("#credit").insertAdjacentHTML("beforeend", "<br>");
+} else { $("#byline").remove(); }
+
+const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.25 });
+document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+// Scroll state: each section sets a target for the scene, blended by scroll position.
+//            inflate tint  vis   tremble cards same  absorb
+const KEYS = {
+  hero:      [0.14,  0.00, 0.10, 0.00,  0.07, 0.00, 0.00],
+  see:       [0.20,  0.00, 0.16, 0.00,  0.70, 0.00, 0.00],
+  algo:      [0.27,  0.05, 0.20, 0.00,  1.00, 1.00, 0.00],
+  filters:   [0.34,  0.15, 0.28, 0.05,  1.00, 1.00, 0.05],
+  s1:        [0.46,  0.32, 0.42, 0.12,  1.00, 1.00, 0.28],
+  s2:        [0.60,  0.52, 0.56, 0.25,  1.00, 1.00, 0.52],
+  s3:        [0.76,  0.72, 0.70, 0.45,  1.00, 1.00, 0.76],
+  s4:        [0.90,  0.90, 0.82, 0.70,  1.00, 1.00, 1.00],
+  pressure:  [1.00,  1.00, 0.90, 1.00,  1.00, 1.00, 1.00],
+  question:  [1.00,  1.00, 0.90, 1.00,  1.00, 1.00, 1.00],
+  form:      [1.00,  1.00, 0.90, 1.00,  1.00, 1.00, 1.00]
+};
+const sections = [...document.querySelectorAll("section[data-k]")];
+let centers = [];
+const measure = () => { centers = sections.map((s) => s.offsetTop + s.offsetHeight / 2); };
+const target = { v: KEYS.hero.slice(), scrollRelease: 0 };
+function readScroll() {
+  const c = scrollY + innerHeight / 2;
+  let i = 0;
+  while (i < centers.length - 2 && c > centers[i + 1]) i++;
+  const f = ease(clamp((c - centers[i]) / (centers[i + 1] - centers[i])));
+  const a = KEYS[sections[i].dataset.k], b = KEYS[sections[i + 1].dataset.k];
+  target.v = a.map((x, n) => lerp(x, b[n], f));
+  // Scrolling from the question to the form also lets the air out.
+  const q = sections.length - 2;
+  target.scrollRelease = clamp((c - centers[q]) / (centers[q + 1] - centers[q]));
+}
+addEventListener("scroll", readScroll, { passive: true });
+addEventListener("resize", () => { measure(); readScroll(); });
+measure(); readScroll();
+setTimeout(() => { measure(); readScroll(); }, 600);   // again once fonts settle
+
+// "Let the air out"
+let releaseClock = -1, released = 0;
+$("#release").addEventListener("click", (e) => {
+  if (releaseClock >= 0) return;
+  releaseClock = performance.now();
+  e.currentTarget.disabled = true;
+  e.currentTarget.textContent = "Breathe out";
+  setTimeout(() => $("#respond").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }), reduced ? 0 : 2600);
+});
+
+// Background follows the mood.
+const mix = (a, b, t) => a.map((x, i) => Math.round(lerp(x, b[i], t)));
+const BG = { calm: [[10, 16, 48], [18, 41, 74]], tense: [[38, 8, 26], [112, 26, 54]], free: [[9, 48, 62], [28, 124, 132]] };
+function paint(tint, rel) {
+  let a = mix(BG.calm[0], BG.tense[0], tint), b = mix(BG.calm[1], BG.tense[1], tint);
+  a = mix(a, BG.free[0], rel); b = mix(b, BG.free[1], rel);
+  document.documentElement.style.setProperty("--bg-a", `rgb(${a})`);
+  document.documentElement.style.setProperty("--bg-b", `rgb(${b})`);
+}
+
+// Sending the response by email (no database; FormSubmit relays the form to SETTINGS.EMAIL).
+const form = $("#form"), statusEl = $("#status"), sendBtn = $("#send");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const answer = form.answer.value.trim(), email = form.email.value.trim();
+  if (form._honey.value) return;
+  if (!answer && !email) { statusEl.textContent = "Write a few words first, or leave an email."; form.answer.focus(); return; }
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) { statusEl.textContent = "That email address doesn't look right."; form.email.focus(); return; }
+  const body = `Answer:\n${answer || "(none)"}\n\nEmail: ${email || "(not given)"}`;
+  const mailto = `mailto:${S.EMAIL}?subject=${encodeURIComponent(S.SUBJECT)}&body=${encodeURIComponent(body)}`;
+  const fallback = () => { statusEl.innerHTML = `It didn't send. <a href="${mailto}">Send it from your own email instead</a>, or try again.`; };
+  if (/example\.com$/i.test(S.EMAIL)) { console.warn("Set SETTINGS.EMAIL at the top of index.html."); fallback(); return; }
+  sendBtn.disabled = true; statusEl.textContent = "Sending…";
+  try {
+    const res = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(S.EMAIL), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ _subject: S.SUBJECT, _template: "table", _captcha: "false",
+                             answer: answer || "(none)", email: email || "(not given)",
+                             sent_from: location.href })
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || String(out.success) === "false") throw new Error(out.message || res.status);
+    $("#formwrap").classList.add("sent");
+    $("#thanks").focus({ preventScroll: true });
+  } catch (err) {
+    console.error(err); sendBtn.disabled = false; fallback();
+  }
+});
+
+// =============================================================================
+// 2. The 3D scene: one balloon, and the feed that fills it
+// =============================================================================
+let THREE = null;
+try { THREE = await import("three"); } catch (err) { console.warn("3D library did not load; showing the text version.", err); }
+
+function startScene() {
+  const canvas = $("#scene");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  let unit = 1;                                   // world size that fits the narrow side of the screen
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.position.set(0, 0, 10); camera.updateProjectionMatrix();
+    const visH = 2 * Math.tan((camera.fov * Math.PI) / 360) * 10;
+    unit = Math.min(visH, visH * camera.aspect) / 4;
+  }
+  resize(); addEventListener("resize", resize);
+
+  scene.add(new THREE.HemisphereLight(0xdff6ff, 0x1a0d2a, 1.15));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-3, 5, 6); scene.add(key);
+  const fill = new THREE.PointLight(0x94d8cb, 30, 30); fill.position.set(4, -2, 5); scene.add(fill);
+
+  // ---- balloon -------------------------------------------------------------
+  const rig = new THREE.Group(); scene.add(rig);
+  const geo = new THREE.SphereGeometry(1, 56, 40);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {           // sphere -> teardrop
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (y < 0) { const k = 1 - 0.34 * Math.pow(-y, 1.6); x *= k; z *= k; y *= 1.2; }
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  const base = pos.array.slice();
+  const CALM = new THREE.Color(0x94d8cb), TENSE = new THREE.Color(0xe2334f), tintC = new THREE.Color();
+  const skin = new THREE.MeshPhysicalMaterial({ color: CALM.clone(), roughness: 0.2, metalness: 0, clearcoat: 1,
+    clearcoatRoughness: 0.12, transparent: true, opacity: 0.1, depthWrite: false });
+  const balloon = new THREE.Mesh(geo, skin); balloon.renderOrder = 2; rig.add(balloon);
+  const rimMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uColor: { value: new THREE.Color(0xffffff) }, uAlpha: { value: 0.5 } },
+    vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
+    fragmentShader: "uniform vec3 uColor; uniform float uAlpha; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.6); gl_FragColor = vec4(uColor, f * uAlpha); }"
+  });
+  const rim = new THREE.Mesh(geo, rimMat); rim.scale.setScalar(1.012); rim.renderOrder = 3; rig.add(rim);
+  const knot = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.16, 16), skin); knot.position.y = -1.27; knot.rotation.x = Math.PI; rig.add(knot);
+  const SN = 26, sArr = new Float32Array(SN * 3);
+  const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute("position", new THREE.BufferAttribute(sArr, 3));
+  const string = new THREE.Line(sGeo, new THREE.LineBasicMaterial({ color: 0xfafbed, transparent: true, opacity: 0.45 }));
+  rig.add(string);
+
+  // ---- the feed: small cards that drift, line up, and get pulled inside -----
+  const N = 150, dummy = new THREE.Object3D();
+  const cardGeo = new THREE.PlaneGeometry(0.3, 0.42);
+  const cards = new THREE.InstancedMesh(cardGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }), N);
+  cards.renderOrder = 1; cards.frustumCulled = false; scene.add(cards);
+  const PAL = [0x94d8cb, 0x19a7c6, 0xdfa96f, 0xfafbed, 0xd53a54, 0x0b6096, 0x169da5].map((h) => new THREE.Color(h));
+  const SAME = new THREE.Color(0xff8fa3), cc = new THREE.Color();
+  let seed = 28; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const C = [];
+  for (let i = 0; i < N; i++) {
+    C.push({ a: rnd() * 6.283, r: 1.5 + rnd() * 1.9, y: (rnd() - 0.5) * 6.4, sp: (0.05 + rnd() * 0.12) * (rnd() < 0.5 ? -1 : 1),
+             tilt: (rnd() - 0.5) * 1.2, ph: rnd() * 6.283, col: PAL[(rnd() * PAL.length) | 0], out: 0.6 + rnd() * 0.8, show: 0 });
+    cards.setColorAt(i, C[i].col);
+  }
+
+  // ---- animation -----------------------------------------------------------
+  const cur = KEYS.hero.slice(); let px = 0, py = 0, tx = 0, ty = 0;
+  addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+  const clock = new THREE.Clock(); let running = true;
+  document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) { clock.getDelta(); requestAnimationFrame(frame); } });
+
+  function frame() {
+    if (!running) return;
+    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, m = reduced ? 0.25 : 1;
+    for (let n = 0; n < cur.length; n++) cur[n] = lerp(cur[n], target.v[n], 1 - Math.pow(0.02, dt));
+    const btn = releaseClock < 0 ? 0 : ease(clamp((performance.now() - releaseClock) / 3200));
+    released = lerp(released, Math.max(btn, target.scrollRelease), 1 - Math.pow(0.04, dt));
+    const rel = released;
+    let [inflate, tint, vis, tremble, show, same, absorb] = cur;
+    inflate *= 1 - 0.72 * rel; tint *= 1 - rel; tremble *= 1 - rel; vis = lerp(vis, 0.3, rel);
+    paint(tint, rel);
+
+    // balloon
+    const R = unit * lerp(0.95, 2.35, inflate) * (1 + 0.012 * Math.sin(t * 1.3) * m);
+    px = lerp(px, tx, 0.05); py = lerp(py, ty, 0.05);
+    rig.position.set(Math.sin(t * 0.4) * 0.08 * unit * m + px * 0.3, unit * 0.25 + Math.sin(t * 0.7) * 0.07 * unit * m + rel * unit * 0.9 - py * 0.2, 0);
+    rig.rotation.set(py * 0.25, t * 0.12 * m + px * 0.5, Math.sin(t * 0.5) * 0.05 * m + tremble * Math.sin(t * 31) * 0.012 * m);
+    rig.scale.setScalar(R);
+    tintC.copy(CALM).lerp(TENSE, tint); skin.color.copy(tintC); skin.opacity = vis;
+    rimMat.uniforms.uAlpha.value = lerp(0.75, 0.35, tint);
+    rimMat.uniforms.uColor.value.set(0xffffff).lerp(TENSE, tint * 0.5);
+    if (tremble > 0.01 && !reduced) {             // stretched skin shivers
+      const amp = 0.028 * tremble;
+      for (let i = 0; i < pos.count; i++) {
+        const bx = base[i * 3], by = base[i * 3 + 1], bz = base[i * 3 + 2];
+        const k = 1 + amp * Math.sin(bx * 6.0 + t * 9.0) * Math.sin(by * 7.0 - t * 11.0) * Math.sin(bz * 5.0 + t * 8.0);
+        pos.setXYZ(i, bx * k, by * k, bz * k);
+      }
+      pos.needsUpdate = true; geo.computeVertexNormals();
+    } else if (pos.array[0] !== base[0] || pos.array[4] !== base[4]) { pos.array.set(base); pos.needsUpdate = true; geo.computeVertexNormals(); }
+    for (let i = 0; i < SN; i++) {                // string
+      const u = i / (SN - 1);
+      sArr[i * 3] = Math.sin(u * 5 + t * 1.6) * 0.06 * u * 3; sArr[i * 3 + 1] = -1.35 - u * 2.4; sArr[i * 3 + 2] = Math.cos(u * 4 + t * 1.2) * 0.05 * u * 3;
+    }
+    sGeo.attributes.position.needsUpdate = true;
+
+    // feed cards
+    const cy = rig.position.y, sameNow = same * (1 - rel);
+    for (let i = 0; i < N; i++) {
+      const c = C[i];
+      c.show = lerp(c.show, i / N < show ? 1 : 0, 0.06);
+      const a = c.a + t * c.sp * m * (1 + same * 0.8);
+      const ab = ease(clamp(absorb * 1.5 - (i / N) * 0.5)) * (1 - rel);        // pulled in, one after another
+      const rows = Math.round(c.y / 0.8) * 0.8;
+      let r = lerp(c.r, 2.15, same) * unit, y = lerp(c.y * 0.62, rows * 0.62, same) * unit;
+      r = lerp(r, R * 0.55 * (0.3 + 0.7 * ((i * 7) % N) / N), ab);
+      y = lerp(y, cy + (y - cy) * 0.0 + Math.sin(c.ph + t * 2) * R * 0.45, ab);
+      const fly = ease(rel) * c.out;                                           // let go: scatter and rise
+      r += fly * unit * 3.4; y += fly * unit * (1.2 + c.out);
+      dummy.position.set(Math.cos(a) * r + rig.position.x * ab, y, Math.sin(a) * r);
+      dummy.rotation.set(0, -a + Math.PI / 2 + c.tilt * (1 - sameNow), c.tilt * 0.4 * (1 - sameNow) + ab * Math.sin(t * 6 + c.ph) * 0.5);
+      const s = c.show * unit * lerp(1, 0.42, ab) * (1 + 0.06 * Math.sin(t * 2 + c.ph)) * (1 - 0.55 * fly * fly);
+      dummy.scale.setScalar(Math.max(s, 0.0001)); dummy.updateMatrix();
+      cards.setMatrixAt(i, dummy.matrix);
+      cards.setColorAt(i, cc.copy(c.col).lerp(SAME, sameNow));
+    }
+    cards.instanceMatrix.needsUpdate = true; cards.instanceColor.needsUpdate = true;
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  window.__scene = { cur, get released() { return released; } };
+}
+
+if (THREE) {
+  try { startScene(); } catch (err) { console.warn("3D scene unavailable; showing the text version.", err); $("#scene").style.display = "none"; }
+} else {
+  $("#scene").style.display = "none";
+  addEventListener("scroll", () => paint(target.v[1], target.scrollRelease), { passive: true });
+}
+</script>
+</body>
+</html>
