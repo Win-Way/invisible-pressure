@@ -418,16 +418,32 @@ function startScene() {
   rig.add(string);
 
   // ---- the feed: small cards that drift, line up, and get pulled inside -----
-  const N = 150, dummy = new THREE.Object3D();
-  const cardGeo = new THREE.PlaneGeometry(0.3, 0.42);
-  const cards = new THREE.InstancedMesh(cardGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }), N);
+  const N = 96, dummy = new THREE.Object3D();
+  const cardGeo = new THREE.PlaneGeometry(0.34, 0.46, 8, 10);
+  const cp = cardGeo.attributes.position;
+  for (let i = 0; i < cp.count; i++) {            // flat sheet -> gently curled paper
+    const x = cp.getX(i), y = cp.getY(i);
+    cp.setZ(i, 1.9 * x * x - 0.9 * y * y * y + 0.5 * x * y);
+  }
+  // soft rounded sheet: opaque centre fading to nothing at the edges
+  const tc = document.createElement("canvas"); tc.width = 96; tc.height = 128;
+  const g = tc.getContext("2d");
+  // drawn as a blurred shadow of an off-canvas shape, which every phone browser supports
+  g.shadowColor = "#fff"; g.shadowBlur = 12; g.shadowOffsetX = 200; g.fillStyle = "#fff";
+  const rx = 15 - 200, ry = 15, rw = 66, rh = 98, rr = 22;
+  g.beginPath(); g.moveTo(rx + rr, ry);
+  g.arcTo(rx + rw, ry, rx + rw, ry + rh, rr); g.arcTo(rx + rw, ry + rh, rx, ry + rh, rr);
+  g.arcTo(rx, ry + rh, rx, ry, rr); g.arcTo(rx, ry, rx + rw, ry, rr); g.closePath();
+  g.fill(); g.fill();
+  const soft = new THREE.CanvasTexture(tc);
+  const cards = new THREE.InstancedMesh(cardGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, alphaMap: soft, side: THREE.DoubleSide, depthWrite: false }), N);
   cards.renderOrder = 1; cards.frustumCulled = false; scene.add(cards);
-  const PAL = [0x94d8cb, 0x19a7c6, 0xdfa96f, 0xfafbed, 0xd53a54, 0x0b6096, 0x169da5].map((h) => new THREE.Color(h));
-  const SAME = new THREE.Color(0xff8fa3), cc = new THREE.Color();
+  const PAL = [0x94d8cb, 0x5cc3d8, 0xe8c296, 0xfafbed, 0xe8798b, 0x6fa8cf, 0x7fcfc9].map((h) => new THREE.Color(h));
+  const SAME = new THREE.Color(0xffb0be), cc = new THREE.Color();
   let seed = 28; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const C = [];
   for (let i = 0; i < N; i++) {
-    C.push({ a: rnd() * 6.283, r: 1.5 + rnd() * 1.9, y: (rnd() - 0.5) * 6.4, sp: (0.05 + rnd() * 0.12) * (rnd() < 0.5 ? -1 : 1),
+    C.push({ a: rnd() * 6.283, r: 1.5 + rnd() * 1.9, y: (rnd() - 0.5) * 6.4, sp: (0.03 + rnd() * 0.07) * (rnd() < 0.5 ? -1 : 1),
              tilt: (rnd() - 0.5) * 1.2, ph: rnd() * 6.283, col: PAL[(rnd() * PAL.length) | 0], out: 0.6 + rnd() * 0.8, show: 0 });
     cards.setColorAt(i, C[i].col);
   }
@@ -487,8 +503,8 @@ function startScene() {
       const fly = ease(rel) * c.out;                                           // let go: scatter and rise
       r += fly * unit * 3.4; y += fly * unit * (1.2 + c.out);
       dummy.position.set(Math.cos(a) * r + rig.position.x * ab, y, Math.sin(a) * r);
-      dummy.rotation.set(0, -a + Math.PI / 2 + c.tilt * (1 - sameNow), c.tilt * 0.4 * (1 - sameNow) + ab * Math.sin(t * 6 + c.ph) * 0.5);
-      const s = c.show * unit * lerp(1, 0.42, ab) * (1 + 0.06 * Math.sin(t * 2 + c.ph)) * (1 - 0.55 * fly * fly);
+      dummy.rotation.set(Math.sin(t * 0.6 + c.ph) * 0.35 * m, -a + Math.PI / 2 + c.tilt * (1 - sameNow), c.tilt * 0.4 * (1 - sameNow) + Math.sin(t * 0.45 + c.ph * 2) * 0.18 * m + ab * Math.sin(t * 2.2 + c.ph) * 0.4);
+      const s = c.show * unit * lerp(1, 0.42, ab) * (1 + 0.04 * Math.sin(t * 1.1 + c.ph)) * (1 - 0.55 * fly * fly);
       dummy.scale.setScalar(Math.max(s, 0.0001)); dummy.updateMatrix();
       cards.setMatrixAt(i, dummy.matrix);
       cards.setColorAt(i, cc.copy(c.col).lerp(SAME, sameNow));
